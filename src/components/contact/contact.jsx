@@ -1,3 +1,7 @@
+import { useState } from "react";
+import axios from "axios";
+
+
 import {
   FaWhatsapp,
   FaEnvelope,
@@ -28,6 +32,59 @@ function Contact() {
       link: "https://linkedin.com/in/rasidigital",
     },
   ];
+  const [status, setStatus] = useState("");
+const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+  name: "",
+  email: "",
+  service: "",
+  message: "",
+});
+
+const handleChange = (e) => {
+  setFormData({
+    ...formData,
+    [e.target.name]: e.target.value,
+  });
+};
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  setLoading(true);
+
+  try {
+   await axios.post(
+  "https://portfolio-backend-ney5.onrender.com/api/contact",
+  formData
+);
+
+    setStatus("success");
+
+setFormData({
+  name: "",
+  email: "",
+  service: "",
+  message: "",
+});
+
+setTimeout(() => {
+  setStatus("");
+}, 5000);
+
+ } catch (err) {
+  console.error(err);
+
+setStatus("error");
+
+  setTimeout(() => {
+    setStatus("");
+  }, 5000);
+
+} finally {
+  setLoading(false);
+}
+};
 
   return (
     <section
@@ -130,21 +187,26 @@ duration-300
 
           </div>
 
-          <form className="space-y-6">
-
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Name & Email */}
 
             <div className="grid md:grid-cols-2 gap-5">
 
               <input
-                type="text"
-                placeholder="Your Name"
+type="text"
+name="name"
+value={formData.name}
+onChange={handleChange}
+placeholder="Your Name"
                 className="h-14 w-full rounded-xl border border-white/10 bg-white/[0.03] px-5 outline-none transition-all duration-300 focus:border-white/30"
               />
 
               <input
-                type="email"
-                placeholder="Your Email"
+type="email"
+name="email"
+value={formData.email}
+onChange={handleChange}
+placeholder="Your Email"
                 className="h-14 w-full rounded-xl border border-white/10 bg-white/[0.03] px-5 outline-none transition-all duration-300 focus:border-white/30"
               />
 
@@ -153,7 +215,9 @@ duration-300
             {/* Service */}
 
            <select
-  defaultValue=""
+name="service"
+value={formData.service}
+onChange={handleChange}
   className="
     w-full
     h-14
@@ -184,8 +248,11 @@ duration-300
             {/* Message */}
 
             <textarea
-              rows={6}
-              placeholder="Tell me about your project..."
+name="message"
+value={formData.message}
+onChange={handleChange}
+rows={6}
+placeholder="Tell me about your project..."
               className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4 resize-none outline-none transition-all duration-300 focus:border-white/30"
             />
 
@@ -193,14 +260,39 @@ duration-300
 
             <div className="flex justify-center pt-2">
 
-    <button
-        type="submit"
-        className="px-10 py-4 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition"
-    >
-        Send Project Request 
-    </button>
-
+   <button
+  type="submit"
+  disabled={loading}
+  className={`px-10 py-4 rounded-full font-semibold transition ${
+    loading
+      ? "bg-gray-500 text-white cursor-not-allowed"
+      : "bg-white text-black hover:bg-gray-200"
+  }`}
+>
+  <>
+  {loading ? (
+    <>
+      <span className="animate-pulse">Sending...</span>
+    </>
+  ) : (
+    "Send Project Request"
+  )}
+</>
+</button>
 </div>
+{status === "success" && (
+  <div className="mt-6 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-center text-green-400">
+    ✅ Thank you! Your project request has been sent successfully.
+    <br />
+    I'll get back to you within 24 hours.
+  </div>
+)}
+
+{status === "error" && (
+  <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center text-red-400">
+    ❌ Failed to send your request. Please try again.
+  </div>
+)}
           </form>
 
         </div>
